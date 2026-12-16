@@ -7,10 +7,14 @@ import {
   takeOAuthDelivery,
   takeOAuthTransaction,
 } from './oauth-repository.js';
+import { authIpLimits } from './auth-security.js';
 import { googleClient, readGoogleConfig, verifyGoogleIdentity } from './google-provider.js';
 
 export async function googleRoutes(app: FastifyInstance) {
   const config = readGoogleConfig();
+  const limitGoogleStart = authIpLimits.googleStart();
+  const limitGoogleCallback = authIpLimits.googleCallback();
+  const limitGoogleExchange = authIpLimits.googleExchange();
   const secure = process.env.NODE_ENV === 'production';
   const cookieName = secure ? '__Host-memdeck-oauth' : 'memdeck-oauth';
   const cookieOptions = { httpOnly: true, secure, sameSite: 'lax' as const, path: '/' };
@@ -21,7 +25,7 @@ export async function googleRoutes(app: FastifyInstance) {
     return url.href;
   };
 
-  app.get('/auth/google', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (request, reply) => {
+  app.get('/auth/google', { preHandler: [limitGoogleStart] }, async (request, reply) => {
     if (!config) return reply.status(503).send({ message: 'Login Google indisponível.' });
     const challenge = (request.query as { challenge?: unknown }).challenge;
     if (!isSecret(challenge)) return reply.redirect(destination('error', 'invalid_flow'));
@@ -44,7 +48,7 @@ export async function googleRoutes(app: FastifyInstance) {
     }));
   });
 
-  app.get('/auth/google/callback', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (request, reply) => {
+  app.get('/auth/google/callback', { preHandler: [limitGoogleCallback] }, async (request, reply) => {
     if (!config) return reply.status(503).send({ message: 'Login Google indisponível.' });
     const query = request.query as { state?: unknown; code?: unknown; error?: unknown };
     const browser = request.cookies[cookieName];
@@ -78,7 +82,7 @@ export async function googleRoutes(app: FastifyInstance) {
 
   app.post('/auth/google/exchange', {
     bodyLimit: 2048,
-    config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
+    preHandler: [limitGoogleExchange],
   }, async (request, reply) => {
     if (!config) return reply.status(503).send({ message: 'Login Google indisponível.' });
     if (request.headers.origin !== config.frontendOrigin) return reply.status(403).send({ message: 'Origem inválida.' });

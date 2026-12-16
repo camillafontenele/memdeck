@@ -74,7 +74,7 @@ o client separadamente, execute `npm run prisma:generate` na raiz. Instale tamb�
 as dependências de desenvolvimento na etapa de build (Prisma CLI e TypeScript).
 O runtime precisa das dependências de produção, incluindo `dotenv`, e de `dist`.
 
-As seis migrations versionadas recriam o schema atual a partir de um banco vazio.
+As sete migrations versionadas recriam o schema atual a partir de um banco vazio.
 A CI valida isso em PostgreSQL 17 isolado, aplicando `migrate deploy` e comparando
 o resultado com o schema via `migrate diff --exit-code`.
 Não use `db push` como substituto das migrations no deploy.
@@ -150,12 +150,10 @@ durante um fluxo. Configuração OAuth parcial ou URLs inválidas impedem a inic
 - O contrato JWT existente é preservado: token em `localStorage`, Bearer nas
   chamadas, prazo `JWT_EXPIRES_IN` e limpeza ao receber 401. Isso mantém o risco
   residual de XSS acessar o token e de logout não revogar tokens já copiados.
-- **Uma única instância/processo do backend é obrigatória neste MVP**: transações,
-  códigos e limites ficam em memória. Não use cluster, múltiplos workers,
-  autoscaling ou funções serverless independentes. Um reinício cancela fluxos
-  pendentes; o usuário inicia novamente. Antes de escalar, substitua por um
-  armazenamento compartilhado com expiração e consumo atômico. Não há Redis
-  ou nova tabela nesta implementação. Cada store suporta até 5.000 entradas.
+- Transações OAuth, códigos temporários e limites de autenticação ficam no
+  PostgreSQL compartilhado. `state` e códigos são consumidos com `DELETE ...
+  RETURNING`, e todas as consultas de consumo verificam a expiração. O backend
+  pode executar em múltiplas instâncias sem Redis.
 - Configure fallback SPA para `/auth/google/return` na hospedagem do frontend.
   Sirva essa página com `Cache-Control: no-store` e `Referrer-Policy: no-referrer`.
   Se usar CSP, autorize o hash do script inicial (ou um nonce gerado pela
@@ -177,8 +175,9 @@ durante um fluxo. Configuração OAuth parcial ou URLs inválidas impedem a inic
 Limites por rota/IP: cadastro 5/15 minutos; login 30/15 minutos; início Google
 10/minuto; callback 30/minuto; troca 20/minuto. Login/cadastro também compartilham
 limite de 10/15 minutos por hash do e-mail normalizado. O bloqueio retorna 429 e
-`Retry-After` antes de consultar o banco ou executar Argon2. Limites são locais à
-instância e podem afetar usuários atrás de um mesmo IP; ajuste após observar uso.
+`Retry-After` antes de consultar o banco de usuários ou executar Argon2. Os
+limites são compartilhados entre instâncias e podem afetar usuários atrás de um
+mesmo IP; ajuste após observar uso.
 
 `npm test` executa os testes-fonte, incluindo autenticação tradicional, tokens
 Google assinados com chaves locais, replay/expiração, isolamento de contas,

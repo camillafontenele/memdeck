@@ -74,3 +74,12 @@ model OAuthDelivery {
 
   @@index([expiresAt])
 }
+
+model AuthRateLimit {
+  keyHash   String   @id
+  count     Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}

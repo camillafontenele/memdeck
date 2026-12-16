@@ -6,9 +6,22 @@ const prismaMock = vi.hoisted(() => ({
   user: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
 }));
 const argon2Mock = vi.hoisted(() => ({ hash: vi.fn(), verify: vi.fn() }));
+const rateLimits = vi.hoisted(() => {
+  const entries = new Map<string, { count: number; expiresAt: number }>();
+  return {
+    reset: () => entries.clear(),
+    consumeRateLimit: async (scope: string, key: string, max: number, windowMs: number) => {
+      const id = `${scope}:${key}`; const now = Date.now(); const existing = entries.get(id);
+      const entry = !existing || existing.expiresAt <= now ? { count: 0, expiresAt: now + windowMs } : existing;
+      entry.count += 1; entries.set(id, entry);
+      return { allowed: entry.count <= max, retryAfterSeconds: Math.max(1, Math.ceil((entry.expiresAt - now) / 1000)) };
+    },
+  };
+});
 
 vi.mock("../../lib/prisma.js", () => ({ prisma: prismaMock }));
 vi.mock("argon2", () => ({ default: argon2Mock }));
+vi.mock("./rate-limit-repository.js", () => rateLimits);
 
 import { authRoutes } from "./auth-routes.js";
 
@@ -21,7 +34,7 @@ async function appWithAuthRoutes() {
 }
 
 describe("rotas de autenticacao", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => { vi.clearAllMocks(); rateLimits.reset(); });
 
   it.each([undefined, "Bearer invalid"])("rejeita perfil sem JWT valido: %s", async (authorization) => {
     const app = await appWithAuthRoutes();

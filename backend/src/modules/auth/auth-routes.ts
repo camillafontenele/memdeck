@@ -2,12 +2,14 @@ import type { FastifyInstance } from "fastify";
 import argon2 from "argon2";
 import { prisma } from "../../lib/prisma.js";
 import { googleRoutes } from "./google-routes.js";
-import { installAuthSecurity, accountLimit } from "./auth-security.js";
+import { authIpLimits, installAuthSecurity, accountLimit } from "./auth-security.js";
 import { authGuard } from "./auth-guard.js";
 
 export async function authRoutes(app: FastifyInstance) {
   await installAuthSecurity(app);
-  const limitAccount = accountLimit(app);
+  const limitAccount = accountLimit();
+  const limitRegisterIp = authIpLimits.register();
+  const limitLoginIp = authIpLimits.login();
   await app.register(googleRoutes);
   app.get("/auth/me", {
     preHandler: [authGuard],
@@ -45,8 +47,7 @@ export async function authRoutes(app: FastifyInstance) {
     "/auth/register",
     {
       bodyLimit: 8192,
-      config: { rateLimit: { max: 5, timeWindow: "15 minutes" } },
-      preHandler: [limitAccount],
+      preHandler: [limitRegisterIp, limitAccount],
       schema: {
         tags: ["Auth"],
         summary: "Registra um novo usuário",
@@ -142,8 +143,7 @@ export async function authRoutes(app: FastifyInstance) {
     "/auth/login",
     {
       bodyLimit: 8192,
-      config: { rateLimit: { max: 30, timeWindow: "15 minutes" } },
-      preHandler: [limitAccount],
+      preHandler: [limitLoginIp, limitAccount],
       schema: {
         tags: ["Auth"],
         summary: "Autentica um usuário",

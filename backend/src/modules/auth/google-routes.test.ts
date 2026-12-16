@@ -28,8 +28,21 @@ const oauth = vi.hoisted(() => {
     },
   };
 });
+const rateLimits = vi.hoisted(() => {
+  const entries = new Map<string, { count: number; expiresAt: number }>();
+  return {
+    reset: () => entries.clear(),
+    consumeRateLimit: async (scope: string, key: string, max: number, windowMs: number) => {
+      const id = `${scope}:${key}`; const now = Date.now(); const existing = entries.get(id);
+      const entry = !existing || existing.expiresAt <= now ? { count: 0, expiresAt: now + windowMs } : existing;
+      entry.count += 1; entries.set(id, entry);
+      return { allowed: entry.count <= max, retryAfterSeconds: Math.max(1, Math.ceil((entry.expiresAt - now) / 1000)) };
+    },
+  };
+});
 vi.mock('../../lib/prisma.js', () => ({ prisma: database }));
 vi.mock('./oauth-repository.js', () => oauth);
+vi.mock('./rate-limit-repository.js', () => rateLimits);
 import { authRoutes } from './auth-routes.js';
 
 const keys = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -57,6 +70,7 @@ function signedToken() {
 beforeEach(() => {
   vi.clearAllMocks();
   oauth.reset();
+  rateLimits.reset();
   apps = []; clients = []; claims = {}; invalidSignature = false; failExchange = false; rejectPkce = false;
   vi.stubEnv('GOOGLE_CLIENT_ID', 'test-client');
   vi.stubEnv('GOOGLE_CLIENT_SECRET', 'test-secret');
