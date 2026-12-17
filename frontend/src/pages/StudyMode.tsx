@@ -1,7 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Brain, Clock3, Target, Zap } from "lucide-react";
+import { ArrowLeft, Brain, ChevronRight, Clock3, Target, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import memDeckLogo from "@/assets/images/logos/memdeck-logo-principal.svg";
 
 type StudyModeOption = {
   mode: "ideal" | "good" | "medium" | "short";
@@ -14,29 +13,29 @@ type StudyModeOption = {
 const studyModes: StudyModeOption[] = [
   {
     mode: "ideal",
-    title: "Ideal",
+    title: "Todos os disponíveis",
     description: "Estude todos os flashcards disponíveis.",
     limit: "Sem limite",
     icon: Brain,
   },
   {
     mode: "good",
-    title: "Bom",
-    description: "Uma sessão completa para avançar nos estudos.",
+    title: "Sessão longa",
+    description: "Para quando você tem mais tempo para revisar.",
     limit: "Até 100 cards",
     icon: Target,
   },
   {
     mode: "medium",
-    title: "Médio",
-    description: "Uma sessão equilibrada para sua rotina.",
+    title: "Sessão média",
+    description: "Revise um grupo menor de flashcards.",
     limit: "Até 50 cards",
     icon: Zap,
   },
   {
     mode: "short",
-    title: "Curtinho",
-    description: "Uma revisão rápida para os dias corridos.",
+    title: "Sessão curta",
+    description: "Para encaixar uma revisão rápida na rotina.",
     limit: "Até 20 cards",
     icon: Clock3,
   },
@@ -51,35 +50,28 @@ function StudyMode() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-5 text-foreground">
-      <div className="mx-auto max-w-md">
-        <header className="relative mb-8 flex items-center">
+    <main className="min-h-screen px-4 py-6 text-foreground sm:px-8 sm:py-10">
+      <div className="mx-auto max-w-3xl">
+        <header className="mb-5 flex items-center">
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            aria-label="Voltar para o baralho"
+            className="-ml-3 text-muted-foreground"
             onClick={() => navigate(`/decks/${deckId}`)}
           >
-            <ArrowLeft className="size-6" strokeWidth={3} />
+            <ArrowLeft className="size-5" aria-hidden="true" />
+            Voltar ao baralho
           </Button>
-
-          <img
-            src={memDeckLogo}
-            alt="MemDeck"
-            className="absolute left-1/2 h-10 w-auto -translate-x-1/2"
-          />
         </header>
 
         <section className="mb-6">
-          <h1 className="text-h1">Escolha seu modo de estudo</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Escolha o ritmo de estudo</h1>
           <p className="mt-2 text-body text-muted-foreground">
-            Defina o ritmo da sua sessão. Os limites indicam o máximo de cards
-            que poderá estudar agora.
+            A sessão inclui apenas os cards disponíveis para revisão.
           </p>
         </section>
 
-        <section className="space-y-3" aria-label="Modos de estudo">
+        <section className="motion-enter grid gap-3 sm:grid-cols-2" aria-label="Modos de estudo">
           {studyModes.map((studyMode) => {
             const Icon = studyMode.icon;
 
@@ -89,22 +81,22 @@ function StudyMode() {
                 type="button"
                 variant="ghost"
                 onClick={() => handleSelectMode(studyMode.mode)}
-                aria-label={`${studyMode.title}: ${studyMode.description} Limite máximo: ${studyMode.limit}.`}
-                className="h-auto w-full justify-start gap-4 rounded-xl bg-card px-4 py-4 text-left text-card-foreground shadow-sm ring-1 ring-foreground/10 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                className="motion-interactive h-auto w-full items-start justify-start gap-3 rounded-2xl border border-border bg-card px-4 py-5 text-left whitespace-normal shadow-xs hover:border-primary/40 hover:bg-card"
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Icon className="size-6" strokeWidth={2.5} aria-hidden="true" />
                 </span>
 
                 <span className="min-w-0 flex-1">
-                  <span className="block text-h3">{studyMode.title}</span>
-                  <span className="mt-1 block text-body text-muted-foreground">
+                  <span className="block text-lg font-extrabold">{studyMode.title}</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">
                     {studyMode.description}
                   </span>
-                  <span className="mt-2 block text-caption font-bold text-primary">
-                    Limite máximo: {studyMode.limit}
+                  <span className="mt-3 inline-flex rounded-md bg-primary/10 px-2 py-1 text-xs font-extrabold text-primary">
+                    {studyMode.limit}
                   </span>
                 </span>
+                <ChevronRight className="mt-2 size-4 text-primary" aria-hidden="true" />
               </Button>
             );
           })}

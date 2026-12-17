@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import GoogleCallback from "./pages/GoogleCallback";
@@ -9,7 +10,8 @@ import CreateDeck from "./pages/CreateDeck";
 import DeckDetails from "./pages/DeckDetails";
 import CreateCard from "./pages/CreateCard";
 import StudyMode from "./pages/StudyMode";
-import StudySession from "./pages/StudySession";
+
+const StudySession = lazy(() => import("./pages/StudySession"));
 
 function InitialRedirect() {
   return <Navigate to={localStorage.getItem("token") ? "/dashboard" : "/login"} replace />;
@@ -68,7 +70,9 @@ function App() {
           path="/decks/:deckId/study/:mode"
           element={
             <ProtectedRoute>
-              <StudySession />
+              <Suspense fallback={<p role="status" className="mx-auto max-w-3xl p-6">Abrindo sessão de estudo…</p>}>
+                <StudySession />
+              </Suspense>
             </ProtectedRoute>
           }
         />
