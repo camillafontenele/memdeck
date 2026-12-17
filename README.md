@@ -39,6 +39,13 @@ npm run build
 
 Consulte [a arquitetura](docs/architecture.md) para uma visão dos componentes do projeto.
 
+Para testar em outro dispositivo na mesma rede, execute `npm run dev:lan` na
+raiz e abra o endereço **Network** exibido pelo Vite. No PowerShell, use
+`npm.cmd run dev:lan` se a execução de `npm.ps1` estiver bloqueada. Quando
+`VITE_API_URL` aponta para o localhost, o Vite encaminha as chamadas da tela
+aberta pela rede para o backend local. Esse fluxo suporta login com e-mail e
+senha. O Google OAuth depende das origens e dos callbacks próprios da instalação.
+
 ## Produção
 
 Crie arquivos locais a partir de [frontend/.env.example](frontend/.env.example)

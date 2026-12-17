@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "description": "MemDeck monorepo",
   "scripts": {
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:lan": "concurrently \"npm run dev --prefix frontend -- --host 0.0.0.0\" \"npm run dev:backend\"",
     "dev:frontend": "npm run dev --prefix frontend",
     "dev:backend": "npm run dev --prefix backend",
     "lint": "npm run lint --prefix frontend",
@@ -14,5 +16,8 @@
     "start:backend": "npm run start --prefix backend",
     "prisma:migrate:deploy": "npm run prisma:migrate:deploy --prefix backend",
     "prisma:generate": "npm run prisma:generate --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

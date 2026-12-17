@@ -1,13 +1,23 @@
+import { isLoopbackHost } from "../lib/api-origin";
+
 const configuredApiUrl = import.meta.env.VITE_API_URL;
 
 if (import.meta.env.PROD && !configuredApiUrl) {
   throw new Error("VITE_API_URL deve ser definida em produção.");
 }
 
-export const API_URL = (configuredApiUrl ?? "http://localhost:3333").replace(
+const directApiUrl = (configuredApiUrl ?? "http://localhost:3333").replace(
   /\/$/,
   "",
 );
+
+const useLanProxy =
+  import.meta.env.DEV &&
+  typeof window !== "undefined" &&
+  !isLoopbackHost(window.location.hostname) &&
+  isLoopbackHost(new URL(directApiUrl, window.location.origin).hostname);
+
+export const API_URL = useLanProxy ? `${window.location.origin}/api` : directApiUrl;
 
 const TOKEN_STORAGE_KEY = "token";
 
