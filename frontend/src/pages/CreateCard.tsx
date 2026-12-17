@@ -61,7 +61,7 @@ function CreateCard() {
 
   return (
     <main className="min-h-screen bg-background px-4 py-5 text-foreground">
-      <div className="mx-auto max-w-md">
+      <div className="motion-enter mx-auto max-w-xl">
         <header className="relative mb-8 flex items-center">
           <Button
             type="button"
@@ -82,7 +82,6 @@ function CreateCard() {
         </header>
 
         <section className="mb-6">
-          <p className="text-body-lg text-muted-foreground">Novo flashcard</p>
           <h1 className="mt-1 text-h1">Criar flashcard</h1>
           <p className="mt-2 text-body text-muted-foreground">
             Escreva a pergunta na frente e a resposta no verso.

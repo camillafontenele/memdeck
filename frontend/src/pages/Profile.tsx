@@ -39,8 +39,8 @@ export default function Profile() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-3 pb-24 text-foreground">
-      <div className="mx-auto max-w-md">
+    <main className="min-h-screen px-4 pt-6 pb-28 text-foreground sm:px-8 md:pt-25 md:pb-12">
+      <div className="motion-enter mx-auto max-w-xl">
         <header className="mb-5 flex items-center gap-3">
           <Button variant="ghost" aria-label="Voltar para o início" onClick={() => navigate("/dashboard")}><ArrowLeft aria-hidden="true" /></Button>
           <h1 className="text-h1">Perfil</h1>

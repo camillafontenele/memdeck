@@ -66,18 +66,14 @@ function Register() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-5 py-6">
-      <div className="flex flex-col">
+    <main className="auth-shell">
+      <div className="auth-panel motion-enter">
         <div className="mb-6 flex justify-center">
-          <img src={memDeckLogo} alt="MemDeck" className="h-20 w-auto" />
+          <img src={memDeckLogo} alt="MemDeck" className="h-12 w-auto" />
         </div>
 
-        <section className="mb-8 text-center">
-          <h1 className="text-h1 text-foreground">Crie sua conta</h1>
-
-          <p className="text-body-lg text-muted-foreground">
-            Comece sua jornada de estudos com o MemDeck.
-          </p>
+        <section className="mb-6 text-center">
+          <h1 className="text-3xl font-extrabold tracking-tight">Crie sua conta</h1>
         </section>
 
         <form onSubmit={handleRegister} className="space-y-5">
@@ -89,6 +85,8 @@ function Register() {
             <Input
               id="name"
               type="text"
+              autoComplete="name"
+              required
               placeholder="Seu nome"
               value={name}
               onChange={(event) => setName(event.target.value)}
@@ -103,6 +101,8 @@ function Register() {
             <Input
               id="email"
               type="email"
+              autoComplete="username"
+              required
               placeholder="seu@email.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -118,6 +118,10 @@ function Register() {
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={6}
+                required
+                aria-describedby="password-hint"
                 placeholder="••••••••"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -127,7 +131,7 @@ function Register() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
               >
                 {showPassword ? (
@@ -137,6 +141,7 @@ function Register() {
                 )}
               </button>
             </div>
+            <p id="password-hint" className="text-sm text-muted-foreground">Use pelo menos 6 caracteres.</p>
           </div>
 
           <div className="space-y-2">
@@ -151,6 +156,8 @@ function Register() {
               <Input
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
                 placeholder="••••••••"
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
@@ -160,7 +167,7 @@ function Register() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 aria-label={
                   showConfirmPassword
                     ? "Ocultar confirmação de senha"
@@ -176,7 +183,7 @@ function Register() {
             </div>
           </div>
 
-          {error && <p className="text-body text-danger">{error}</p>}
+          {error && <p className="rounded-xl bg-rose-50 p-3 text-sm text-danger" role="alert">{error}</p>}
 
           <Button
             type="submit"

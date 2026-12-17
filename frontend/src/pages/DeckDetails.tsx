@@ -34,10 +34,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
-import memDeckLogo from "@/assets/images/logos/memdeck-logo-principal.svg";
-import memDeckLogo2 from "@/assets/images/logos/memdeck-app-icon.svg";
 
 type Flashcard = {
   id: string;
@@ -200,29 +197,18 @@ function DeckDetails() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-5 pb-24">
-      <div className="mx-auto max-w-md">
-        <header className="relative mb-8 flex items-center">
+    <main className="min-h-screen px-4 pt-5 pb-28 sm:px-8 md:pt-24 md:pb-10">
+      <div className="mx-auto max-w-4xl">
+        <header className="mb-4 flex items-center">
           <Button
             variant="ghost"
-            size="icon"
-            aria-label="Voltar"
+            className="-ml-3 text-muted-foreground"
             onClick={() => navigate("/dashboard")}
           >
-            <ArrowLeft className="size-6" strokeWidth={3} />
+            <ArrowLeft className="size-5" aria-hidden="true" />
+            Todos os baralhos
           </Button>
-
-          <img
-            src={memDeckLogo}
-            alt="MemDeck"
-            className="absolute left-1/2 h-10 w-auto -translate-x-1/2"
-          />
         </header>
-
-        <section className="mb-6">
-          <p className="text-body-lg text-muted-foreground">Baralho</p>
-          <h1 className="mt-1 text-h1">Detalhes do baralho</h1>
-        </section>
 
         <DeckSummary
           deck={deck}
@@ -236,29 +222,20 @@ function DeckDetails() {
           onDelete={handleDeleteDeck}
         />
 
-        <SurfaceCard className="mb-6 shadow-sm">
-          <CardContent className="space-y-1">
-            <p className="text-body-lg text-muted-foreground">
-              Cards neste baralho
-            </p>
-            <p className="text-h1">{cards.length}</p>
-          </CardContent>
-        </SurfaceCard>
-
-        <section className="mb-8 grid grid-cols-2 gap-3">
-          <Button size="lg" onClick={() => navigate(`/decks/${deckId}/study`)}>
+        <div className="mb-8 flex flex-wrap gap-2">
+          {cards.length > 0 && <Button className="motion-interactive font-extrabold" onClick={() => navigate(`/decks/${deckId}/study`)}>
             <Play className="size-5 fill-current" />
             Estudar
-          </Button>
+          </Button>}
           <Button
-            variant="outline"
-            size="lg"
+            variant={cards.length > 0 ? "outline" : "primary"}
+            className="motion-interactive font-extrabold"
             onClick={() => navigate(`/decks/${deckId}/cards/new`)}
           >
             <Plus className="size-5" strokeWidth={2.5} />
             Adicionar card
           </Button>
-        </section>
+        </div>
 
         <section>
           <div className="mb-4 flex items-center justify-between">
@@ -375,17 +352,16 @@ function DeckSummary({
   }
 
   return (
-    <SurfaceCard className="mb-5 shadow-sm">
+    <SurfaceCard className="motion-enter mb-5 rounded-2xl border shadow-xs ring-0 [--card-spacing:--spacing(5)]">
       <CardHeader className={isEditing ? "block" : undefined}>
-        <div className="flex min-w-0 items-center gap-4">
-          <img
-            src={memDeckLogo2}
-            alt="MemDeck"
-            className="h-15 w-15 object-contain"
-          />
+        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+          {!isEditing && <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary sm:size-14">
+            <LibraryBig className="size-6" aria-hidden="true" />
+          </span>}
           <div className="min-w-0 flex-1">
             {isEditing ? (
               <form id="deck-summary-form" onSubmit={handleSave} className="space-y-3">
+                <h1 className="text-xl font-extrabold">Editar baralho</h1>
                 <label htmlFor="deck-name" className="sr-only">
                   Nome do baralho
                 </label>
@@ -418,11 +394,11 @@ function DeckSummary({
               </form>
             ) : (
               <>
-                <CardTitle className="truncate text-h2">{deckName}</CardTitle>
+                <h1 className="text-2xl font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{deckName}</h1>
 
-                <CardDescription className="mt-1 line-clamp-2 text-body">
-                  {deck?.description || "Seu baralho de flashcards."}
-                </CardDescription>
+                {deck?.description && <CardDescription className="mt-1 text-body whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  {deck.description}
+                </CardDescription>}
               </>
             )}
           </div>
@@ -475,7 +451,7 @@ function DeckSummary({
       </CardHeader>
 
       <CardContent className="grid grid-cols-2 gap-3 pt-4">
-        <Info icon={<LibraryBig />} text={`${cardCount} cards`} />
+        <Info icon={<LibraryBig />} text={cardCount === 1 ? "1 flashcard" : `${cardCount} flashcards`} />
         <Info icon={<CalendarDays />} text={`Criado em ${formattedDate}`} />
       </CardContent>
 
@@ -675,12 +651,12 @@ function CardRow({
         <CardContent className="grid grid-cols-[1fr_1px_1fr_auto] items-center gap-3">
           <div className="min-w-0">
             <p className="text-caption text-muted-foreground">Frente</p>
-            <h3 className="mt-1 truncate text-h3">{card.front}</h3>
+            <h3 className="mt-1 text-base font-extrabold whitespace-pre-wrap [overflow-wrap:anywhere]">{card.front}</h3>
           </div>
           <div className="h-12 bg-border" />
           <div className="min-w-0">
             <p className="text-caption text-muted-foreground">Verso</p>
-            <p className="mt-1 truncate text-h3">{card.back}</p>
+            <p className="mt-1 text-base font-bold whitespace-pre-wrap [overflow-wrap:anywhere]">{card.back}</p>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger
